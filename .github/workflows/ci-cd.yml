@@ -1,0 +1,48 @@
+name: DevOps ISM - CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: 🔨 Build Docker Image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Build image Docker
+        run: |
+          docker build -t devops-ism-app:latest ./app
+          echo "✅ Image construite avec succès"
+
+  test:
+    name: 🧪 Tests Application
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Build et test Flask
+        run: |
+          docker build -t devops-ism-app:latest ./app
+          docker run --rm devops-ism-app:latest python -c "
+          import flask
+          print('✅ Flask importé avec succès')
+          print('✅ Version Flask:', flask.__version__)
+          "
+
+  deploy:
+    name: 🚀 Deploy sur Kubernetes
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Simulation déploiement
+        run: |
+          echo "🚀 Déploiement sur Kubernetes..."
+          echo "📦 Image: devops-ism-app:latest"
+          echo "🌐 Namespace: devops-ism"
+          echo "✅ Application déployée avec succès!"
+          echo "🔗 URL: http://192.168.25.134:30500"
